@@ -8,7 +8,7 @@ const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { co
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- الحفظ ---------- */
-const KEY = 'toot.v1'; let S = { name:'', done:{}, wrong:{}, pos:null, b:0, own:['berry'], col:'berry', acc:'', pass:[], at:'' };
+const KEY = 'toot.v1'; let S = { name:'', done:{}, wrong:{}, pos:null, b:0, own:['berry'], col:'berry', acc:'', pass:[], at:'', seen:{}, gift:'', strk:0 };
 try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, keep = save;
 const paintTrain = () => { const c = PAL[S.col] || PAL.berry, st = document.documentElement.style; ['--t1', '--t2', '--t3'].forEach((v, i) => st.setProperty(v, c[i + 1])); };
@@ -26,8 +26,9 @@ const burst = (el, n = 26) => { if (RM || !el) return; const r = el.getBoundingC
 /* ---------- الصوت ---------- */
 const au = new Audio(), fx = new Audio(), urls = {}; let pack, idx = {}, last = '', slow = false, want = '';
 document.documentElement.classList.add('ld');
-Promise.all([fetch('voice.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), fetch('voice.json').then(r => r.json())])
+const ready = Promise.all([fetch('voice.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), fetch('voice.json').then(r => r.json())])
   .then(([a, b]) => { pack = a; idx = b; }).catch(() => { pack = null; }).finally(() => { document.documentElement.classList.remove('ld'); if (want) say(want, 1); want = ''; });
+const len = (t) => idx[t] ? idx[t][1] : 0;
 const clip = (t) => { const p = idx[t]; return p && pack ? urls[t] || (urls[t] = URL.createObjectURL(new Blob([pack.slice(p[0], p[0] + p[1])], { type:'audio/mpeg' }))) : ''; };
 const play = (a, u, r) => { a.src = u; a.defaultPlaybackRate = a.playbackRate = r || 1; const p = a.play(); if (p) p.catch(() => mute()); };
 const mute = () => $$('.au.pl').forEach(x => x.classList.remove('pl'));
@@ -52,12 +53,12 @@ const cars = (a, o = {}) => a.map(c => {
   let t = esc(c.t); if (c.n) t = t.replace(esc(c.n), `<u>${esc(c.n)}</u>`);
   if (o.s && c.k === 'v') t = t.replace(/(es|s)$/, '<mark>$1</mark>'); if (o.s && c.k === 'aux') t = t.replace(/^([Dd]oe)s/, '$1<mark>s</mark>');
   return `<span class="c ${c.r}" data-k="${c.k}">${o.lab ? `<small>${LAB[c.r]}</small>` : ''}${t}</span>`; }).join('');
-function fit(el) { el.classList.remove('wr'); el.style.fontSize = '20px'; const W = el.clientWidth, n = [...el.children].reduce((a, x) => a + (x.offsetWidth || x.getBoundingClientRect().width) + 7, -7); if (n > W) { const f = 20 * W / n - .2; if (f >= 14.5) el.style.fontSize = f + 'px'; else { el.style.fontSize = '17px'; el.classList.add('wr'); } } }
-function flip(sc, fn) {
+function fit(el) { el.classList.remove('wr'); el.style.fontSize = '20px'; const W = el.clientWidth, n = [...el.children].reduce((a, x) => a + (x.offsetWidth || parseFloat(getComputedStyle(x).width) || 0) + 7, -7); if (n > W) { const f = 20 * W / n - .2; if (f >= 14.5) el.style.fontSize = f + 'px'; else { el.style.fontSize = '17px'; el.classList.add('wr'); } } }
+function flip(sc, fn, z = 1) {
   const o = {}; $$('.c', sc).forEach(e => o[e.dataset.k] = e.getBoundingClientRect()); const had = Object.keys(o).length; fn(); $$('.tr', sc).forEach(fit); if (!had || RM) return;
   $$('.c', sc).forEach(e => { const a = o[e.dataset.k], n = e.getBoundingClientRect();
     if (!a) return e.animate([{ transform:'translateY(-60px)', opacity:0 }, { transform:'none', opacity:1 }], { duration:480, easing:'cubic-bezier(.2,1.2,.4,1)' });
-    const x = a.left - n.left, y = a.top - n.top; if (Math.abs(x) + Math.abs(y) < 2) return;
+    const x = (a.left - n.left) / z, y = (a.top - n.top) / z; if (Math.abs(x) + Math.abs(y) < 2) return;
     const h = e.classList.contains('aux') ? -52 : 0;
     e.animate([{ transform:`translate(${x}px,${y}px)` }, ...(h ? [{ transform:`translate(${x / 2}px,${y / 2 + h}px)` }] : []), { transform:'none' }], { duration:640, easing:'cubic-bezier(.3,.9,.3,1)' }); });
 }
@@ -105,10 +106,19 @@ function judge(ok, q, nt) {
   if (q.id) { if (run.shop) { if (ok) { if (--S.wrong[q.id] <= 0) delete S.wrong[q.id]; } else S.wrong[q.id] = 2; } else if (!ok) S.wrong[q.id] = 2; save(); }
   const x = ok && streak % 3 === 0 ? 2 : 0; if (ok) { berry(1 + x); burst(go, x ? 46 : 22); }
   ding(ok ? x ? 'coin' : 'ok' : 'no'); if (q.full) setTimeout(() => run && say(q.full, 1), 420);
-  note(ok, ok ? x ? `${streak} صح ورا بعض! +3 توت` : PRAISE[Math.random() * PRAISE.length | 0] : nt || 'مو هذي، شوفي الصحيح', ar(q.why || ''));
+  const fl = !ok && filmOf(q.id);
+  note(ok, ok ? x ? `${streak} صح ورا بعض! +3 توت` : PRAISE[Math.random() * PRAISE.length | 0] : nt || 'مو هذي، شوفي الصحيح', ar(q.why || '') + (fl ? `<button class="exb" type="button" data-film="${fl}">${PLAY}خلّي العم مسافر يشرح</button>` : ''));
   foot('التالي', 1, next); go.focus({ preventScroll:true });
 }
+const film = FILM({ $, $$, esc, ar, cars, flip, RM, burst, ding, clip, len, ready, mute, au, S, C, title:(id) => titleOf(id) }), seen = (id) => { if (S.seen[id]) return; S.seen = { ...S.seen, [id]:1 }; berry(3); };
+ready.then(() => film.load());
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.500v15l12-7.500z" fill="currentColor"/></svg>';
+/* بعد الجواب الغلط: حلقة القاعدة تنفتح فوق السؤال وترجع له */
+const filmOf = (q) => { const m = (q || '').match(/^x?([a-z]+)(\d?)\./); return !m ? '' : FILMS[m[1] + m[2]] ? m[1] + m[2] : FILMS[m[1] + 1] ? m[1] + 1 : ''; };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-film]'); if (!b) return; const id = b.dataset.film, o = document.createElement('div'), off = () => { film.stop(); o.remove(); removeEventListener('keydown', key); go.focus({ preventScroll:true }); }, key = (v) => { if (v.key === 'Escape') off(); };
+  o.className = `ovl ${cls(part(id).k)}`; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', titleOf(id)); o.innerHTML = '<div class="flm"><div class="fh"></div><button class="btn" type="button">فهمت، نرجع للسؤال</button></div>'; document.body.append(o); $('.btn', o).onclick = off; addEventListener('keydown', key); $('.btn', o).focus({ preventScroll:true }); film.play(id, $('.fh', o), () => seen(id)); });
 const R = {
+  film: (s, b) => { b.className = 'flm'; b.innerHTML = '<div class="fh"></div>'; foot('التالي', 1, next); go.classList.add('soft'); film.play(s.id, $('.fh', b), () => { seen(s.id); go.classList.remove('soft'); if (!RM) go.animate([0, 1, 0, 1, 0].map(v => ({ transform:`scale(${1 + v * .05})` })), 1200); }); },
   idea: (s, b) => { b.innerHTML = `<h2>${ar(s.h)}</h2><p>${ar(s.p)}</p>${tl(run.line)}${ex(s.ex)}`; say(s.ex[0], 1); },
   say: (s, b) => { b.innerHTML = `<h2>${ar(s.h)}</h2><p>${ar(s.p)}</p>${ex(s.ex)}`; say(s.ex[0], 1); },
   tip: (s, b) => { b.innerHTML = `<h2>${ar(s.h)}</h2><p>${ar(s.p)}</p><div class="bg">${s.bad ? `<p class="b">${I.no}<span lang="en">${esc(s.bad)}</span></p>` : ''}<p class="g">${s.bad ? I.ok : ''}<span lang="en" style="flex:1">${esc(s.good)}</span>${aud(s.good)}</p></div><p>${ar(s.why)}</p>`; },
@@ -154,16 +164,17 @@ const R = {
       draw(); foot('تأكيد', slot.length === n, check); }; draw(); }
 };
 function paint() {
+  film.stop(); go.classList.remove('soft');
   const s = run.steps[run.i]; bd.className = ''; bd.innerHTML = ''; bd.onclick = null; fbx.innerHTML = ''; foot(run.i === run.steps.length - 1 ? 'وصلنا' : 'التالي', 1, next);
   const p = (run.i / run.steps.length * 100).toFixed(1); $('#rail').innerHTML = `<i style="width:calc(${p}% - 6px)"></i>${LOCO.replace(' class="loco"', ` style="right:${p}%"`)}`;
   R[s.k](s, bd, next); if (run.id) { S.pos = { h:run.id, i:run.i }; save(); }
   scrollTo(0, 0); bd.focus({ preventScroll:true });
 }
 const next = () => { run.i++; run.i >= run.steps.length ? run.end() : paint(); };
-const open = (t, k, w) => { $('#home').hidden = true; $('#scr').hidden = false; $('#ttl').textContent = t; $('#ttl').hidden = false; tint(k, w); $('#ft').hidden = false; $('#rail').hidden = false; $('#tabs').hidden = true; $('#x').hidden = false; $('#tb').innerHTML = purse(); };
+const open = (t, k, w) => { $('#home').hidden = true; $('#scr').hidden = false; $('#ttl').textContent = t; $('#ttl').className = t.length > 15 ? 'sm' : ''; $('#ttl').hidden = false; tint(k, w); $('#ft').hidden = false; $('#rail').hidden = false; $('#tabs').hidden = true; $('#x').hidden = false; $('#tb').innerHTML = purse(); };
 const start = (o) => { $('#ttl').hidden = true; streak = 0; run = { i:0, ok:0, tot:0, miss:[], ans:[], ...o }; paint(); };
 const stars = (n) => `<div class="stars" aria-label="${n} من 3 نجوم">${[1, 2, 3].map(i => I.star.replace('<svg', `<svg class="${i <= n ? 'y' : ''}"`)).join('')}</div>`;
-function page(html, cl = '') { run = null; bd.className = cl; bd.onclick = null; bd.innerHTML = html; fbx.innerHTML = ''; $('#rail').hidden = true; $('#ttl').hidden = false; $('#ft').hidden = true; scrollTo(0, 0); bd.focus({ preventScroll:true }); }
+function page(html, cl = '') { run = null; film.stop(); go.classList.remove('soft'); bd.className = cl; bd.onclick = null; bd.innerHTML = html; fbx.innerHTML = ''; $('#rail').hidden = true; $('#ttl').hidden = false; $('#ft').hidden = true; scrollTo(0, 0); bd.focus({ preventScroll:true }); }
 
 /* ---------- الكلمات ---------- */
 const W = (k) => C.words[k].l, find = (k, e) => W(k).find(w => w.en === e), others = (k, w, n) => shuffle(W(k).filter(x => x !== w)).slice(0, n);
@@ -178,10 +189,11 @@ const getQ = (id) => { if (Q[id]) return Q[id]; const [k, e, t] = id.split('~'),
 
 /* ---------- المحطات ---------- */
 const order = C.days.flatMap(d => d.l).flatMap(k => C.lines[k].st.map((_, i) => k + (i + 1))), nextId = () => order.find(x => !S.done[x]);
-const part = (id) => ({ k:id.slice(0, -1), i:+id.slice(-1) - 1 }), nameOf = (id) => { const { k, i } = part(id); return C.lines[k].st[i]; };
+const part = (id) => ({ k:id.slice(0, -1), i:+id.slice(-1) - 1 }), nameOf = (id) => { const { k, i } = part(id); return C.lines[k].st[i]; }, titleOf = (id) => `${/[A-Za-z]/.test(C.lines[part(id).k].n) ? 'الوصلات' : C.lines[part(id).k].n}: ${nameOf(id)}`;
 function station(id) {
   const { k, i } = part(id), L = C.lines[k]; open(`${L.n}: ${L.st[i]}`, k);
   const steps = !L.word ? C.steps(k, i) : i === 0 ? W(k).map(w => ({ k:'card', w })) : i === 1 ? shuffle(W(k)).slice(0, 10).map((w, j) => wq(k, w, j % 2 ? 'mean' : 'lis')) : shuffle(W(k)).slice(0, 8).map(w => spell(k, w));
+  if (FILMS[id]) steps.unshift({ k:'film', id });
   start({ id, line:k, steps:steps.filter(Boolean), i:!L.word && S.pos && S.pos.h === id && S.pos.i < steps.length && !S.done[id] ? S.pos.i : L.word && i === 0 && S.pos && S.pos.h === id && !S.done[id] ? Math.min(S.pos.i, steps.length - 1) : 0, end:() => {
     const r = run, g = r.tot ? r.ok / r.tot : 1, n = g >= .85 ? 3 : g >= .5 ? 2 : 1; S.done[id] = Math.max(S.done[id] || 0, n); S.pos = null; const full = L.st.every((_, j) => S.done[k + (j + 1)]) && !S.pass.includes(k); if (full) S.pass.push(k); berry(3 + (full ? 10 : 0)); const nx = order[order.indexOf(id) + 1], P = PASS[k];
     page(`${FACE('وصلنا')}<h2>${n === 3 ? 'وصلتي المحطة!' : 'وصلتي، وباقي شوي'}</h2>${stars(n)}<p>${r.tot ? `${r.ok} صح من ${r.tot}.` : ''} ${r.miss.length ? 'أخطاؤك تنتظرك في ورشة التصليح.' : ''}</p>${full ? `<div class="newp">${ART[P[0]]}<b>راكب جديد!</b><span>${P[1]} ركب القطار، ومعه 10 توتات</span></div>` : ''}<button class="btn" id="nx" type="button">${nx ? 'المحطة الجاية: ' + ar(part(nx).k === k ? nameOf(nx) : C.lines[part(nx).k].n) : 'إلى الاختبار الكبير'}</button><div class="lk">${r.miss.length ? '<button type="button" id="rp">أعيدي هذي المحطة</button>' : ''}<button type="button" id="hm">الخريطة</button></div>`, 'end');
@@ -220,15 +232,19 @@ const T = {
 };
 
 /* ---------- الصفحات الجانبية ---------- */
-const HUB = [['', 'الخريطة', 'world-map'], ['play', 'الألعاب', 'video-game'], ['garage', 'الكراج', 'locomotive'], ['tools', 'الأدوات', 'toolbox']];
+const HUB = [['', 'الخريطة', 'world-map'], ['cinema', 'السينما', 'popcorn'], ['play', 'الألعاب', 'video-game'], ['garage', 'الكراج', 'locomotive'], ['tools', 'الأدوات', 'toolbox']];
 const tabs = (h) => { $('#tabs').hidden = false; $('#tabs div').innerHTML = HUB.map(([k, t, i]) => `<a href="#${k}" ${k === h ? 'aria-current="page"' : ''}>${ART[i]}<span>${t}</span></a>`).join(''); };
+const poster = (id) => { let g = '', p = ''; FILMS[id].forEach(([, a]) => { g = g || (a.match(/\bbg (\w+)/) || [])[1] || ''; p = p || (a.match(/(?:^|[;\s])p \w+ ([\w-]+)/) || [])[1] || ''; }); return [g, p]; };
 const hub = (h, t, w, html) => { open(t, 'rel', w); page(html, 'hub'); $('#x').hidden = true; tabs(h); };
 const tile = (h, t, p, i, c, y = '') => `<a class="tile ${y}" href="#${h}" style="background:${c}">${ART[i]}<span><b>${t}</b>${p}</span></a>`;
-Object.assign(T, GAMES({ $, $$, esc, en, ar, shuffle, say, ding, berry, burst, open, page, bd, S, RM, stars, tint, sent, Q }), {
-  play: () => hub('play', 'مدينة الألعاب', 1, `<div class="tiles">${tile('pop', 'بالونات الإشارات', 'فقّعي الكلمات الدالة على الزمن', 'balloon', 'linear-gradient(#ff7fb0,#e8266d)')}${tile('mem', 'لعبة الذاكرة', 'طابقي الصورة مع كلمتها', 'puzzle-piece', 'linear-gradient(#a874f0,#7a37cf)')}${tile('race', 'سباق الجمل', 'جاوبي بسرعة وخلّي توت يفوز', 'two-hump-camel', 'linear-gradient(#ffd34d,#ffb11f)', 'y')}${tile('lab', 'قطار الجملة', 'ركّبي جملة وبدّلي عرباتها', 'locomotive', 'linear-gradient(#53b4ff,#1c6bf0)')}</div>`),
+const X = EXTRAS({ $, $$, esc, ar, shuffle, say, ding, berry, burst, open, page, bd, aud, S, save, order, RM, au });
+Object.assign(T, GAMES({ $, $$, esc, en, ar, shuffle, say, ding, berry, burst, open, page, bd, S, RM, stars, tint, sent, Q }), { mimic:X.mimic, gift:X.gift, license:X.license,
+  cinema: () => { const all = Object.keys(FILMS), n = all.filter(x => S.seen[x]).length; film.load(); hub('cinema', 'سينما العم مسافر', 2, `<div class="cinh"><div>${MUS}</div><p><b>${n ? `شفتي ${n} من ${all.length} حلقة` : 'كل قاعدة لها حلقة!'}</b>العم مسافر يشرح بالعربي، وتوت يقول الجمل بالإنجليزي.<small>الأصوات مولّدة بالحاسب</small></p></div>` + C.days.flatMap(d => d.l).filter(k => FILMS[k + 1]).map(k => `<section class="cin ${cls(k)}"><h3>${ar(C.lines[k].n)}</h3><div>${C.lines[k].st.map((t, i) => { const id = k + (i + 1); if (!FILMS[id]) return ''; const [g, p] = poster(id); return `<a href="#film-${id}" class="${S.seen[id] ? 'ok' : ''}"><i class="bg-${g}">${ART[p] || ART[icon(k, i)]}<em>${S.seen[id] ? I.ok : PLAY}</em></i><span>${ar(t)}</span></a>`; }).join('')}</div></section>`).join('')); },
+  show: (id) => { const { k, i } = part(id), L = C.lines[k], all = Object.keys(FILMS), nx = all[all.indexOf(id) + 1]; open(titleOf(id), k); $('#rail').hidden = true; run = null; bd.className = 'flm'; bd.onclick = null; fbx.innerHTML = ''; bd.innerHTML = '<div class="fh"></div>'; go.classList.add('soft'); foot(nx ? 'الحلقة الجاية' : 'السينما', 1, () => { location.hash = nx ? 'film-' + nx : 'cinema'; }); scrollTo(0, 0); film.play(id, $('.fh', bd), () => { seen(id); go.classList.remove('soft'); }); },
+  play: () => hub('play', 'مدينة الألعاب', 1, `<div class="tiles">${tile('pop', 'بالونات الإشارات', 'فقّعي الكلمات الدالة على الزمن', 'balloon', 'linear-gradient(#ff7fb0,#e8266d)')}${tile('mem', 'لعبة الذاكرة', 'طابقي الصورة مع كلمتها', 'puzzle-piece', 'linear-gradient(#a874f0,#7a37cf)')}${tile('race', 'سباق الجمل', 'جاوبي بسرعة وخلّي توت يفوز', 'two-hump-camel', 'linear-gradient(#ffd34d,#ffb11f)', 'y')}${tile('mimic', 'قلّدي توت', 'قولي الجملة، وتوت يعيدها بصوت مضحك', 'studio-microphone', 'linear-gradient(#2fb377,#0f7a49)')}${tile('lab', 'قطار الجملة', 'ركّبي جملة وبدّلي عرباتها', 'locomotive', 'linear-gradient(#53b4ff,#1c6bf0)')}</div>`),
   tools: () => { const w = Object.keys(S.wrong).filter(getQ).length; hub('tools', 'شنطة الأدوات', 2, `<div class="tiles">${tile('scan', 'كاشف الزمن', 'اكتبي جملة من كتابك ويطلع زمنها والسبب', 'magnifying-glass-tilted-left', 'linear-gradient(#53b4ff,#1c6bf0)')}${tile('sum', 'ملخص ليلة الاختبار', 'كل القواعد في صفحة وحدة', 'notebook', 'linear-gradient(#a874f0,#7a37cf)')}${tile('verbs', 'دفتر الأفعال', '32 فعل بتصاريفها الثلاثة وبالصوت', 'orange-book', 'linear-gradient(#e8804a,#bf4f0c)')}${tile('shop', 'ورشة التصليح', w ? `عندك ${w} للتصليح` : 'أي سؤال تغلطين فيه يجي هنا', 'wrench', 'linear-gradient(#2fb377,#0f7a49)')}${tile('exam', 'الاختبار الكبير', S.exam ? `أفضل نتيجة: ${S.exam} من 20` : '20 سؤال من كل الخطوط', 'rocket', 'linear-gradient(#ff7fb0,#e8266d)')}</div>`); },
   garage: () => { const price = (p, own) => own ? '' : `<span class="pr">${BERRY}${p}</span>`, B = ['#e8266d', '#2a8cf2', '#1bb47c', '#8a48e0', '#ff8a1f'];
-    hub('garage', 'كراج توت', 1, `<div class="gar"><div class="prev">${TRAIN({ t:esc((S.name || 'توت').slice(0, 9)), a:S.acc, m:'joy' })}</div><p id="gm2" aria-live="polite" style="text-align:center;font-weight:600">اجمعي التوت من الأسئلة والألعاب، وزيّني قطارك.</p><h3>اللون</h3><div class="itm">${Object.keys(PAL).map(k => `<button type="button" data-c="${k}" aria-pressed="${S.col === k}"><i class="sw" style="background:${PAL[k][2]}"></i>${PAL[k][0]}${price(PAL[k][4], S.own.includes(k))}</button>`).join('')}</div><h3>الإكسسوار</h3><div class="itm"><button type="button" data-a="" aria-pressed="${!S.acc}"><i class="sw" style="background:#eef3f7"></i>بدون</button>${Object.keys(ACC).map(k => `<button type="button" data-a="${k}" aria-pressed="${S.acc === k}">${ART[k]}${ACC[k][0]}${price(ACC[k][1], S.own.includes(k))}</button>`).join('')}</div></div><h3 style="margin-top:6px">ركاب القطار: ${S.pass.length} من ${Object.keys(PASS).length}</h3><p>كل خط تكملينه يركب معه راكب جديد.</p><div class="strip" tabindex="0" aria-label="ركاب القطار">${LOCO}${Object.keys(PASS).map((k, i) => `<div class="pw" style="--b:${B[i % 5]}"><i>${S.pass.includes(k) ? ART[PASS[k][0]] : '؟'}</i><span dir="rtl">${S.pass.includes(k) ? PASS[k][1] : C.lines[k] ? ar(C.lines[k].n) : 'الاختبار'}</span></div>`).join('')}</div>`);
+    hub('garage', 'كراج توت', 1, `<div class="gar"><div class="prev">${TRAIN({ t:esc((S.name || 'توت').slice(0, 9)), a:S.acc, m:'joy' })}</div><p id="gm2" aria-live="polite" style="text-align:center;font-weight:600">اجمعي التوت من الأسئلة والألعاب، وزيّني قطارك.</p><a class="tile licb" href="#license">${ART['identification-card'] || BERRY}<span><b>رخصة القيادة</b>صورة باسمك وقطارك ورتبتك</span></a><h3>اللون</h3><div class="itm">${Object.keys(PAL).map(k => `<button type="button" data-c="${k}" aria-pressed="${S.col === k}"><i class="sw" style="background:${PAL[k][2]}"></i>${PAL[k][0]}${price(PAL[k][4], S.own.includes(k))}</button>`).join('')}</div><h3>الإكسسوار</h3><div class="itm"><button type="button" data-a="" aria-pressed="${!S.acc}"><i class="sw" style="background:#eef3f7"></i>بدون</button>${Object.keys(ACC).map(k => `<button type="button" data-a="${k}" aria-pressed="${S.acc === k}">${ART[k]}${ACC[k][0]}${price(ACC[k][1], S.own.includes(k))}</button>`).join('')}</div></div><h3 style="margin-top:6px">ركاب القطار: ${S.pass.length} من ${Object.keys(PASS).length}</h3><p>كل خط تكملينه يركب معه راكب جديد.</p><div class="strip" tabindex="0" aria-label="ركاب القطار">${LOCO}${Object.keys(PASS).map((k, i) => `<div class="pw" style="--b:${B[i % 5]}"><i>${S.pass.includes(k) ? ART[PASS[k][0]] : '؟'}</i><span dir="rtl">${S.pass.includes(k) ? PASS[k][1] : C.lines[k] ? ar(C.lines[k].n) : 'الاختبار'}</span></div>`).join('')}</div>`);
     bd.onclick = (e) => { const b = e.target.closest('[data-c],[data-a]'); if (!b) return; const col = b.dataset.c !== undefined, k = col ? b.dataset.c : b.dataset.a, p = !k ? 0 : col ? PAL[k][4] : ACC[k][1], y = scrollY;
       if (k && !S.own.includes(k)) { if ((S.b || 0) < p) { $('#gm2').textContent = `باقي لك ${p - (S.b || 0)} توتة. العبي أو كمّلي محطة وارجعي.`; ding('no'); return $('.prev').scrollIntoView({ block:'center', behavior:'smooth' }); } S.b -= p; S.own.push(k); ding('win'); burst(b, 36); } else ding('flip');
       if (col) S.col = k; else S.acc = k; save(); paintTrain(); T.garage(); scrollTo(0, y); }; }
@@ -275,22 +291,23 @@ function sign() {
 }
 const hello = (m) => { $('#ht').innerHTML = TRAIN({ m, a:S.acc, t:S.name ? esc(S.name.slice(0, 9)) : '' }); };
 function home(back) {
-  run = null; au.pause(); $('#scr').hidden = true; $('#home').hidden = false; paintTrain(); hello('ok'); $('#hb').innerHTML = purse(); $('#sunny').innerHTML = ART['sun-with-face']; sign(); drawMap(); tabs('');
+  run = null; film.stop(); au.pause(); $('#scr').hidden = true; $('#home').hidden = false; paintTrain(); hello('ok'); $('#hb').innerHTML = purse() + (S.name ? `<a class="gft${X.today() ? ' off' : ''}" href="#gift" aria-label="${X.today() ? 'أخذتي هدية اليوم' : 'افتحي هدية اليوم'}">${ART['wrapped-gift']}</a>` : ''); $('#sunny').innerHTML = ART['sun-with-face']; sign(); drawMap(); tabs('');
   const moved = ride(), q = P0[nextId() || 'exam']; if (moved && back) scrollTo(0, $('#map').offsetTop + q.y - innerHeight / 2); else scrollTo(0, hy);
 }
 $('#ht').onclick = () => { const m = ['joy', 'wow'][Math.random() * 2 | 0]; hello(m); ding('toot'); burst($('#ht'), 24); if (!RM) $('#ht').animate([{ transform:'none' }, { transform:'translateY(-26px) rotate(-5deg)' }, { transform:'translateY(0) rotate(4deg)' }, { transform:'none' }], 700); setTimeout(() => $('#home').hidden || hello('ok'), 1600); };
 addEventListener('resize', () => { if (!$('#home').hidden && Math.abs($('#map').clientWidth - mapW) > 4) { drawMap(); const q = P0[S.at] || P0.exam, m = $('.mtr'); m.style.left = q.x + 'px'; m.style.top = q.y + 'px'; m.classList.toggle('fl', q.f); } });
-$('#x').onclick = () => { location.hash = /^#(pop|mem|race)$/.test(location.hash) ? 'play' : /^#(scan|sum|verbs|shop)$/.test(location.hash) ? 'tools' : ''; };
+$('#x').onclick = () => { location.hash = /^#(pop|mem|race|mimic|lab)$/.test(location.hash) ? 'play' : location.hash === '#license' ? 'garage' : location.hash.startsWith('#film-') ? 'cinema' : /^#(scan|sum|verbs|shop)$/.test(location.hash) ? 'tools' : ''; };
 $('#rename').onclick = () => { S.name = ''; save(); hy = 0; home(); $('#nm').focus(); };
-$('#reset').onclick = (e) => { const b = e.target; if (b.dataset.y) { S = Object.assign(S, { done:{}, wrong:{}, pos:null, b:0, own:['berry'], col:'berry', acc:'', pass:[], at:'', exam:0 }); save(); hy = 0; home(); } else { b.dataset.y = 1; b.textContent = 'متأكدة؟ المسي مرة ثانية لمسح التقدم'; } setTimeout(() => { delete b.dataset.y; b.textContent = 'البدء من جديد'; }, 5000); };
+$('#reset').onclick = (e) => { const b = e.target; if (b.dataset.y) { S = Object.assign(S, { done:{}, wrong:{}, seen:{}, pos:null, b:0, own:['berry'], col:'berry', acc:'', pass:[], at:'', exam:0 }); save(); hy = 0; home(); } else { b.dataset.y = 1; b.textContent = 'متأكدة؟ المسي مرة ثانية لمسح التقدم'; } setTimeout(() => { delete b.dataset.y; b.textContent = 'البدء من جديد'; }, 5000); };
 let was = '';
-function route() { const h = location.hash.slice(1); bd.style.justifyContent = ''; if (!$('#home').hidden) hy = scrollY; if (window.speechSynthesis) speechSynthesis.cancel(); const back = order.includes(was); was = h;
-  if (order.includes(h)) station(h); else if (T[h]) T[h](); else home(back); }
+function route() { const h = location.hash.slice(1); bd.style.justifyContent = ''; if (!$('#home').hidden) hy = scrollY; if (window.speechSynthesis) speechSynthesis.cancel(); X.quit(); $$('.ovl').forEach(o => o.remove()); const back = order.includes(was); was = h;
+  if (order.includes(h)) station(h); else if (h.startsWith('film-') && FILMS[h.slice(5)]) T.show(h.slice(5)); else if (T[h] && h !== 'show') T[h](); else home(back); }
 addEventListener('hashchange', route);
 addEventListener('keydown', (e) => { if (!run || /INPUT|BUTTON|A/.test(e.target.tagName) && e.key === 'Enter') return; if (e.key === 'Enter' && !go.disabled) { e.preventDefault(); go.click(); } const o = $$('.op button', bd)[+e.key - 1]; if (o) o.click(); });
 route();
-/* يشتغل بدون نت بعد أول فتحة */
+/* يشتغل بدون نت بعد أول فتحة، ويتحدّث لوحده لما ينزل إصدار جديد */
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !$('#home').hidden) location.reload(); had = true; });
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => { if (!S.off) { S.off = 1; save(); const t = document.createElement('p'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = 'جاهز! صار يشتغل بدون نت'; document.body.append(t); setTimeout(() => t.remove(), 6000); } }).catch(() => {});
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   /* موقع «تطوير الشخصية» يحفظ آخر صفحة يفتحها تحته، فنحدّث نسخته حتى ما تختلط مع هذي الصفحة */
