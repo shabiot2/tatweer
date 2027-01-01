@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة قافلة الأرقام</title>
+<title>لوحة Othio</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#062a30"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png">
 <style>
 @font-face{font-family:"Baloo Bhaijaan 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}@font-face{font-family:"Baloo Bhaijaan 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-en.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
@@ -20,7 +20,7 @@ button,.a{font:inherit;font-weight:700;line-height:1.3;min-height:48px;border:0;
 </style>
 </head>
 <body>
-<header><svg viewBox="0 0 200 200" width="34" height="34" aria-hidden="true"><defs><linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fc4b2"/><stop offset="1" stop-color="#7ee8d6"/></linearGradient></defs><circle cx="100" cy="100" r="74" fill="none" stroke="url(#gO)" stroke-width="30"/><path d="M72 116Q100 140 128 116" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M132 64L136 77 149 81 136 85 132 98 128 85 115 81 128 77Z" fill="#a6f2e4"/></svg><div><h1>لوحة قافلة الأرقام</h1><p class="m" id="sub">الدخول لصاحب التطبيق فقط</p></div></header>
+<header><svg viewBox="0 0 200 200" width="34" height="34" aria-hidden="true"><defs><linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fc4b2"/><stop offset="1" stop-color="#7ee8d6"/></linearGradient></defs><circle cx="100" cy="100" r="74" fill="none" stroke="url(#gO)" stroke-width="30"/><path d="M72 116Q100 140 128 116" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M132 64L136 77 149 81 136 85 132 98 128 85 115 81 128 77Z" fill="#a6f2e4"/></svg><div><h1>لوحة Othio</h1><p class="m" id="sub">الدخول لصاحب التطبيق فقط</p></div></header>
 <main>
 <section id="in"><form id="lf"><input type="text" name="username" value="othio" autocomplete="username" hidden><label for="pw">كلمة مرور اللوحة</label><input id="pw" type="password" autocomplete="current-password" dir="ltr" required><button class="go">دخول</button></form></section>
 <section id="tk" hidden><h2>ربط اللوحة بحسابك (مرة واحدة)</h2><p class="m">اللوحة تحتاج رمزًا من GitHub عشان تحفظ التفعيل والإيقاف. الرمز ينحفظ مشفّرًا على هذا الجهاز فقط.</p>
@@ -28,6 +28,7 @@ button,.a{font:inherit;font-weight:700;line-height:1.3;min-height:48px;border:0;
 <a class="a go" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=natoot&amp;description=natoot+admin&amp;target_name=shabiot2&amp;expires_in=366&amp;contents=write">أنشئ الرمز في GitHub</a>
 <form id="tf"><label for="tv">الصق الرمز هنا</label><input id="tv" type="password" autocomplete="off" dir="ltr" required><button class="go">حفظ الرمز</button></form></section>
 <div id="ui" hidden>
+<section><h2>التطبيق</h2><div class="ch" id="ap"></div></section>
 <section><div class="sw"><div><h2 id="st"></h2><p class="m" id="sm"></p></div><button type="button" id="all"></button></div></section>
 <section><h2>تفعيل مشترك</h2><form id="af"><label for="cd">رقم الجهاز</label><input id="cd" class="n" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="0000-0000-0000"><p class="m">أو <button type="button" id="mk" style="min-height:36px;padding:2px 12px;font-size:15px">ولّد رمز جديد</button> ترسله له ويكتبه في التطبيق.</p><label for="nm">اسم المشترك</label><input id="nm" autocomplete="off" maxlength="60"><label>المدة</label><div class="ch" id="du"></div><button class="go">فعّل</button></form></section>
 <section><h2 id="pc"></h2><div id="pl"></div></section>
