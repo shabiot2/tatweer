@@ -18,7 +18,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === self.location.origin && url.pathname.includes('/toot/')) return; // قطار توت له ملفه الخاص
+  if (url.origin === self.location.origin && /\/(toot|natoot)\//.test(url.pathname)) return; // قطار توت وقافلة الأرقام لكل منهما ملفه الخاص
 
   if (req.mode === 'navigate') {
     e.respondWith(
