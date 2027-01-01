@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>عدد الأجهزة · قافلة الأرقام</title>
+<meta name="theme-color" content="#0f9aa3">
+<link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-192.png">
+<style>
+@font-face{font-family:Lalezar;font-display:swap;src:url(../fonts/lalezar-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Baloo Bhaijaan 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:#ffdf9f;color:#2b1038;font:600 19px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.scene{display:block;width:100%;height:clamp(230px,40vh,420px)}
+main{position:relative;max-width:560px;width:calc(100% - 32px);margin:-70px auto 30px;background:#fff;border-radius:34px;padding:26px 24px 30px;box-shadow:0 9px 0 rgba(120,70,0,.22)}
+h1{font:400 32px/1.2 Lalezar,Tahoma,sans-serif;margin:0}#n{font:400 clamp(110px,34vw,190px)/1 Lalezar,Tahoma,sans-serif;color:#0f9aa3;margin:10px 0 0;min-height:1em}
+p{margin:0;text-wrap:balance}.s{font-size:16px;color:#5f4a6b;margin-top:12px}
+button{font:400 26px/1.2 Lalezar,Tahoma,sans-serif;min-height:60px;padding:8px 34px;margin-top:20px;border:0;border-radius:22px;background:#0b4650;color:#fff;cursor:pointer}button:active{transform:translateY(3px)}button[disabled]{opacity:.5}button:focus-visible{outline:4px solid #ffc24d;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="sc"></div>
+<main><h1>قافلة الأرقام</h1><div id="n" aria-live="polite">…</div><p id="w">لحظة…</p><p class="s">كل جهاز ينحسب مرة واحدة، عند اختيار الصف أول مرة.</p><p class="s" id="t"></p><button type="button" id="r">حدّث العدد</button></main>
+<script src="../art.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), ar = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), URL0 = 'https://abacus.jasoncameron.dev/get/othio-natoot/devices';
+  $('#sc').innerHTML = ART.scene('nor');
+  const word = n => { const k = n % 100; return n === 0 ? 'لم يبدأ أي جهاز بعد' : n === 1 ? 'جهاز واحد بدأ الرحلة' : n === 2 ? 'جهازان بدآ الرحلة' : k > 2 && k < 11 ? 'أجهزة بدأت الرحلة' : k > 10 ? 'جهازًا بدأ الرحلة' : 'جهاز بدأ الرحلة'; };
+  const load = async () => {
+    const b = $('#r'), c = new AbortController(), t = setTimeout(() => c.abort(), 12000); b.disabled = true;
+    try { const r = await fetch(URL0, { cache: 'no-store', credentials: 'omit', signal: c.signal }); if (!r.ok) throw r.status; const n = +(await r.json()).value; $('#n').textContent = ar(n); $('#w').textContent = word(n); $('#t').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA', { hour: 'numeric', minute: '2-digit' })}`; }
+    catch { if ($('#n').textContent === '…') $('#n').textContent = '؟'; $('#w').textContent = 'ما وصلنا العدد. تأكد من الإنترنت ثم حاول مرة ثانية.'; }
+    clearTimeout(t); b.disabled = false;
+  };
+  $('#r').onclick = load; load(); setInterval(() => { if (!document.hidden) load(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();
+</script>
+</body>
+</html>
