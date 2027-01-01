@@ -19,7 +19,7 @@
   const copy = (b, t) => { const done = () => { const o = b.textContent; b.textContent = 'تم النسخ'; setTimeout(() => { b.textContent = o; }, 1500); }; navigator.clipboard && navigator.clipboard.writeText(t).then(done).catch(() => {}); };
   const draw = r => {
     const p = (r.a && r.a.pay) || {}, n = KIT.show(code), wa = KIT.clean(p.wa), id = r.s + JSON.stringify(p) + code + (r.x || ''); if (id === shown) return; shown = id;
-    const T = { net: ['التطبيق يحتاج إنترنت', 'اتصل بالإنترنت ثم حاول مرة ثانية.'], off: ['التطبيق متوقف مؤقتًا', (r.a && r.a.msg) || 'نعود قريبًا إن شاء الله.'], new: ['افتح الرحلة كاملة', 'ثمانية اختبارات مركزية، ونطّوط يشرح كل خطأ بالصوت والرسم.'], end: ['انتهى الاشتراك', `انتهى يوم ${r.x ? KIT.nice(r.x) : ''}. جدّده، وتقدّم طفلك محفوظ كما هو.`] }[r.s];
+    const T = { net: ['التطبيق يحتاج إنترنت', 'اتصل بالإنترنت ثم حاول مرة ثانية.'], off: ['التطبيق متوقف مؤقتًا', (r.a && r.a.msg) || 'نعود قريبًا إن شاء الله.'], new: ['افتح الرحلة كاملة', 'رياضيات الابتدائي من الأول إلى السادس، ونطّوط يشرح كل خطأ بالصوت والرسم.'], end: ['انتهى الاشتراك', `انتهى يوم ${r.x ? KIT.nice(r.x) : ''}. جدّده، وتقدّم طفلك محفوظ كما هو.`] }[r.s];
     const txt = encodeURIComponent(`السلام عليكم، حوّلت قيمة اشتراك «قافلة الأرقام»${r.s === 'end' ? ' (تجديد)' : ''}.\nرقم الجهاز: ${n}\nرابط التفعيل لصاحب التطبيق: ${new URL('admin/', location.href.split('#')[0])}#${code}`);
     $('#card').innerHTML = `<h1>${T[0]}</h1><p>${esc(T[1])}</p>` + (r.s === 'net' ? '<button type="button" class="b" id="re">حاول مرة ثانية</button>' : r.s === 'off' ? '<button type="button" class="b w" id="re">تحقّق الآن</button>' :
       (p.price ? `<div class="pr">${esc(KIT.ar(p.price))}</div>` : '') +

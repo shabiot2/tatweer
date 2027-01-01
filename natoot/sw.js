@@ -1,5 +1,5 @@
 /* قافلة الأرقام: الصفحة محفوظة على الجهاز، والاشتراك يُسأل عنه من الإنترنت دائمًا. عند أي تحديث غيّر الرقم */
-const V = 'natoot-v2', A = 'natoot-audio', FILES = ['./', 'index.html', 'kit.js', 'lock.js', 'app.enc', 'scene.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/lalezar-ar.woff2', 'fonts/lalezar-en.woff2', 'fonts/baloo-ar.woff2', 'fonts/baloo-en.woff2'];
+const V = 'natoot-v3', A = 'natoot-audio', FILES = ['./', 'index.html', 'kit.js', 'lock.js', 'app.enc', 'scene.svg', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/lalezar-ar.woff2', 'fonts/lalezar-en.woff2', 'fonts/baloo-ar.woff2', 'fonts/baloo-en.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 /* الإصدار الأول كان مفتوحًا بلا اشتراك: نحذف نسخته من الجهاز ونعيد فتح صفحته */
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => { const old = ks.filter(k => k.startsWith('natoot-v') && k !== V); return Promise.all(old.map(k => caches.delete(k))).then(() => self.clients.claim()).then(() => old.length ? self.clients.matchAll({ type: 'window' }).then(cs => { cs.forEach(c => { if (c.navigate && !/\/admin\//.test(c.url)) c.navigate(c.url).catch(() => {}); }); }) : 0); })));
