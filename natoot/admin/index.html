@@ -2,42 +2,39 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة Othio</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#062a30"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>عدد الأجهزة · قافلة الأرقام</title>
+<meta name="theme-color" content="#0f9aa3">
+<link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-192.png">
 <style>
-@font-face{font-family:"Baloo Bhaijaan 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}@font-face{font-family:"Baloo Bhaijaan 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-en.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
-:root{color-scheme:dark;--bg:#062a30;--p:#0c3b43;--l:#1b5660;--t:#35d0bd;--ink:#eafaf7;--m:#9cc7c6;--r:#ff8b8b}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;padding:0 16px calc(env(safe-area-inset-bottom,0px) + 40px)}
-main,header{max-width:640px;margin:auto}header{display:flex;align-items:center;gap:12px;padding:18px 0 6px}header svg{width:42px;height:42px;flex:none}h1{font-size:24px;line-height:1.2;margin:0}h2{font-size:20px;margin:0 0 10px}p{margin:0}
-section{background:var(--p);border-radius:22px;padding:18px;margin-top:14px}.m{color:var(--m);font-size:15px}
-label{display:block;font-weight:700;margin:12px 0 4px}input{width:100%;min-height:52px;border-radius:14px;border:2px solid var(--l);background:#082f36;color:var(--ink);font:inherit;font-weight:600;padding:8px 14px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--t);outline-offset:2px}input.n{direction:ltr;text-align:center;font-size:21px;letter-spacing:.04em}
-button,.a{font:inherit;font-weight:700;line-height:1.3;min-height:48px;border:0;border-radius:14px;padding:8px 16px;background:var(--l);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button:disabled{opacity:.5}.go{width:100%;background:var(--t);color:#04252a;margin-top:14px;min-height:54px}.red{background:transparent;color:var(--r);box-shadow:inset 0 0 0 2px #6b3b44}
-.sw{display:flex;align-items:center;justify-content:space-between;gap:14px}.sw button{min-width:112px}.on{background:var(--t);color:#04252a}.off{background:#b3354a}
-.ch{display:flex;flex-wrap:wrap;gap:8px}.ch button[aria-pressed=true]{background:var(--t);color:#04252a}
-.p{border-top:1px solid var(--l);padding:14px 0}.p:first-of-type{border:0}.p b{font-size:18px}.p .r{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tag{font-size:14px;font-weight:700;border-radius:99px;padding:2px 12px;background:#0f5a4e;white-space:nowrap}.tag.x{background:#6b2b38}.p .ch{margin-top:10px}.p .ch button{min-height:44px;font-size:15px;padding:6px 14px}bdi{direction:ltr;display:inline-block}
-#say{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);max-width:480px;margin:auto;background:#fff;color:#062a30;border-radius:16px;padding:12px 18px;text-align:center;font-weight:700;z-index:9}#say.bad{background:#ffd9d9;color:#6b0f1e}ol{margin:10px 0 0;padding-inline-start:22px}
+@font-face{font-family:Lalezar;font-display:swap;src:url(../fonts/lalezar-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Baloo Bhaijaan 2";font-weight:400 800;font-display:swap;src:url(../fonts/baloo-ar.woff2) format("woff2");unicode-range:U+0600-06FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;background:#ffdf9f;color:#2b1038;font:600 19px/1.6 "Baloo Bhaijaan 2",Tahoma,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.scene{display:block;width:100%;height:clamp(230px,40vh,420px)}
+main{position:relative;max-width:560px;width:calc(100% - 32px);margin:-70px auto 30px;background:#fff;border-radius:34px;padding:26px 24px 30px;box-shadow:0 9px 0 rgba(120,70,0,.22)}
+h1{font:400 32px/1.2 Lalezar,Tahoma,sans-serif;margin:0}#n{font:400 clamp(110px,34vw,190px)/1 Lalezar,Tahoma,sans-serif;color:#0f9aa3;margin:10px 0 0;min-height:1em}
+p{margin:0;text-wrap:balance}.s{font-size:16px;color:#5f4a6b;margin-top:12px}
+button{font:400 26px/1.2 Lalezar,Tahoma,sans-serif;min-height:60px;padding:8px 34px;margin-top:20px;border:0;border-radius:22px;background:#0b4650;color:#fff;cursor:pointer}button:active{transform:translateY(3px)}button[disabled]{opacity:.5}button:focus-visible{outline:4px solid #ffc24d;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><svg viewBox="0 0 200 200" width="34" height="34" aria-hidden="true"><defs><linearGradient id="gO" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fc4b2"/><stop offset="1" stop-color="#7ee8d6"/></linearGradient></defs><circle cx="100" cy="100" r="74" fill="none" stroke="url(#gO)" stroke-width="30"/><path d="M72 116Q100 140 128 116" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><path d="M132 64L136 77 149 81 136 85 132 98 128 85 115 81 128 77Z" fill="#a6f2e4"/></svg><div><h1>لوحة Othio</h1><p class="m" id="sub">الدخول لصاحب التطبيق فقط</p></div></header>
-<main>
-<section id="in"><form id="lf"><input type="text" name="username" value="othio" autocomplete="username" hidden><label for="pw">كلمة مرور اللوحة</label><input id="pw" type="password" autocomplete="current-password" dir="ltr" required><button class="go">دخول</button></form></section>
-<section id="tk" hidden><h2>ربط اللوحة بحسابك (مرة واحدة)</h2><p class="m">اللوحة تحتاج رمزًا من GitHub عشان تحفظ التفعيل والإيقاف. الرمز ينحفظ مشفّرًا على هذا الجهاز فقط.</p>
-<ol class="m"><li>اضغط الزر تحت، وسجّل دخولك في GitHub.</li><li>في Repository access اختر Only select repositories، ثم tatweer.</li><li>اضغط Generate token وانسخ الرمز.</li></ol>
-<a class="a go" target="_blank" rel="noopener noreferrer" href="https://github.com/settings/personal-access-tokens/new?name=natoot&amp;description=natoot+admin&amp;target_name=shabiot2&amp;expires_in=366&amp;contents=write">أنشئ الرمز في GitHub</a>
-<form id="tf"><label for="tv">الصق الرمز هنا</label><input id="tv" type="password" autocomplete="off" dir="ltr" required><button class="go">حفظ الرمز</button></form></section>
-<div id="ui" hidden>
-<section><h2>التطبيق</h2><div class="ch" id="ap"></div></section>
-<section><div class="sw"><div><h2 id="st"></h2><p class="m" id="sm"></p></div><button type="button" id="all"></button></div></section>
-<section><h2>تفعيل مشترك</h2><form id="af"><label for="cd">رقم الجهاز</label><input id="cd" class="n" inputmode="numeric" autocomplete="off" maxlength="17" placeholder="0000-0000-0000"><p class="m">أو <button type="button" id="mk" style="min-height:36px;padding:2px 12px;font-size:15px">ولّد رمز جديد</button> ترسله له ويكتبه في التطبيق.</p><label for="nm">اسم المشترك</label><input id="nm" autocomplete="off" maxlength="60"><label>المدة</label><div class="ch" id="du"></div><button class="go">فعّل</button></form></section>
-<section><h2 id="pc"></h2><div id="pl"></div></section>
-<section><h2>السعر والتحويل</h2><p class="m">تظهر لأي أحد يفتح التطبيق وهو مو مشترك. اترك الخانة فاضية إذا ما تبغاها تظهر.</p><form id="pf"><label for="f_price">القيمة</label><input id="f_price" maxlength="60" placeholder="مثال: 29 ريال في الشهر"><label for="f_bank">البنك</label><input id="f_bank" maxlength="40"><label for="f_name">اسم صاحب الحساب</label><input id="f_name" maxlength="60"><label for="f_iban">الآيبان</label><input id="f_iban" maxlength="40" dir="ltr" placeholder="SA"><label for="f_wa">رقم الواتساب</label><input id="f_wa" inputmode="tel" maxlength="20" dir="ltr" placeholder="9665XXXXXXXX"><label for="f_msg">رسالة وقت إيقاف التطبيق كله</label><input id="f_msg" maxlength="120" placeholder="نعود قريبًا إن شاء الله."><button class="go">حفظ</button></form></section>
-<section><button type="button" id="ut" class="red">فك ربط هذا الجهاز</button></section>
-</div>
-</main>
-<p id="say" role="status" hidden></p>
-<script src="../kit.js"></script>
-<script src="admin.js"></script>
+<div id="sc"></div>
+<main><h1>قافلة الأرقام</h1><div id="n" aria-live="polite">…</div><p id="w">لحظة…</p><p class="s">كل جهاز ينحسب مرة واحدة، عند اختيار الصف أول مرة.</p><p class="s" id="t"></p><button type="button" id="r">حدّث العدد</button></main>
+<script src="../art.js"></script>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), ar = s => String(s).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]), URL0 = 'https://abacus.jasoncameron.dev/get/othio-natoot/devices';
+  $('#sc').innerHTML = ART.scene('nor');
+  const word = n => { const k = n % 100; return n === 0 ? 'لم يبدأ أي جهاز بعد' : n === 1 ? 'جهاز واحد بدأ الرحلة' : n === 2 ? 'جهازان بدآ الرحلة' : k > 2 && k < 11 ? 'أجهزة بدأت الرحلة' : k > 10 ? 'جهازًا بدأ الرحلة' : 'جهاز بدأ الرحلة'; };
+  const load = async () => {
+    const b = $('#r'), c = new AbortController(), t = setTimeout(() => c.abort(), 12000); b.disabled = true;
+    try { const r = await fetch(URL0, { cache: 'no-store', credentials: 'omit', signal: c.signal }); if (!r.ok) throw r.status; const n = +(await r.json()).value; $('#n').textContent = ar(n); $('#w').textContent = word(n); $('#t').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA', { hour: 'numeric', minute: '2-digit' })}`; }
+    catch { if ($('#n').textContent === '…') $('#n').textContent = '؟'; $('#w').textContent = 'ما وصلنا العدد. تأكد من الإنترنت ثم حاول مرة ثانية.'; }
+    clearTimeout(t); b.disabled = false;
+  };
+  $('#r').onclick = load; load(); setInterval(() => { if (!document.hidden) load(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();
+</script>
 </body>
 </html>

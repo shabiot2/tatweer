@@ -26,7 +26,7 @@
   const draw = r => {
     const p = (r.a && r.a.pay) || {}, n = KIT.show(code), wa = KIT.clean(p.wa), id = r.s + JSON.stringify(p) + (r.x || ''); if (id === shown) return; shown = id;
     const T = { net: ['التطبيق يحتاج إنترنت', 'اتصل بالإنترنت ثم حاول مرة ثانية.'], off: ['التطبيق متوقف مؤقتًا', (r.a && r.a.msg) || 'نعود قريبًا إن شاء الله.'], new: [`فعّل ${G.name || 'التطبيق'}`, 'شراء مرة وحدة، ويشتغل على هذا الجهاز فقط.'], end: ['التفعيل متوقف', 'تواصل مع صاحب التطبيق.'] }[r.s];
-    const admin = new URL(`../natoot/admin/#${code}&app=${APP}`, location.href.split('#')[0]);
+    const admin = new URL(`../admin/#${code}&app=${APP}`, location.href.split('#')[0]);
     const txt = encodeURIComponent(`السلام عليكم، حوّلت قيمة «${G.name || APP}».\nرقم الجهاز: ${n}\nرابط التفعيل لصاحب التطبيق: ${admin}`);
     box.querySelector('#og').innerHTML = `<div class="o">OTHIO</div><h1>${esc(T[0])}</h1><p>${esc(T[1])}</p>` + (r.s === 'net' || r.s === 'off' ? '<button type="button" id="ogr">حاول مرة ثانية</button>' :
       (p.price ? `<div class="pr">${esc(KIT.ar(p.price))}</div>` : '') +

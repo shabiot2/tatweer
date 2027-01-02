@@ -1,9 +1,9 @@
 /* لوحة التحكم: تقرأ وتحفظ ملفين في المستودع. vault.json مشفّر بكلمة المرور (الأسماء والأرقام ومفتاح المحتوى)، وaccess.json منشور (بصمات الأجهزة وتواريخها فقط) */
 {
-  const $ = s => document.querySelector(s), LS = 'natoot-admin', REPO = 'https://api.github.com/repos/shabiot2/tatweer/';
+  const $ = s => document.querySelector(s), LS = 'othio-admin', REPO = 'https://api.github.com/repos/shabiot2/tatweer/';
   /* كل تطبيقات Othio من لوحة وحدة: لكل تطبيق ملف تفعيلات منشور وخزنة مشفّرة بنفس كلمة المرور */
-  const APPS = { natoot: ['نطوط', 'natoot/', 'natoot-access'], toot: ['توت', 'toot/', 'toot-access'], tv: ['Othio TV', 'tv/', 'tv-access'] };
-  let app = 'natoot'; try { if (APPS[localStorage.getItem('othio-admin-app')]) app = localStorage.getItem('othio-admin-app'); } catch { /* */ }
+  const APPS = { toot: ['توت', 'toot/', 'toot-access'], tv: ['Othio TV', 'tv/', 'tv-access'] };
+  let app = 'toot'; try { if (APPS[localStorage.getItem('othio-admin-app')]) app = localStorage.getItem('othio-admin-app'); } catch { /* */ }
   let DIR = APPS[app][1], BR = APPS[app][2], lastPay = {};
   const DUR = [['شهر', 1], ['٣ شهور', 3], ['٦ شهور', 6], ['سنة', 12], ['دائم', 0]];
   let key = null, tok = '', V = null, dur = 1, busy = false, tm = 0;
@@ -59,7 +59,12 @@
   const enter = async () => { $('#in').hidden = true; if (!tok) { $('#tk').hidden = false; return; } $('#tk').hidden = true; try { V = await read(await head()); } catch (e) { say(why(e), true); $('#tk').hidden = e.code !== 401; $('#in').hidden = e.code === 401; return; } $('#sub').textContent = 'كل تعديل يوصل للأجهزة خلال دقيقة تقريبًا'; $('#ui').hidden = false; chips(); draw(); fill(); };
   $('#lf').onsubmit = async e => {
     e.preventDefault(); const b = $('#lf button'); b.disabled = true; b.textContent = 'لحظة…';
-    try { key = await KIT.master($('#pw').value); const o = await (await fetch(`vault.json?t=${Date.now()}`, { cache: 'no-store' })).json(); await KIT.open(key, KIT.un(o.d), 'vault'); let s = null; try { s = localStorage.getItem(LS); } catch { /* */ } tok = ''; if (s) try { tok = KIT.td.decode(await KIT.open(key, KIT.un(s), 'token')); } catch { /* رمز قديم */ } await enter(); } catch (x) { say(x && x.name === 'OperationError' ? 'كلمة المرور غير صحيحة.' : 'ما قدرت أفتح اللوحة. تأكد من النت.', true); }
+    try {
+      key = await KIT.master($('#pw').value); let found = false;
+      for (const a of Object.values(APPS)) { const r = await fetch(`../${a[1]}admin/vault.json?t=${Date.now()}`, { cache: 'no-store' }); if (r.ok) { const o = await r.json(); await KIT.open(key, KIT.un(o.d), 'vault'); found = true; break; } }
+      if (!found) { const c = $('#pw2'); if (c.hidden) { c.hidden = false; $('#pw2l').hidden = false; c.focus(); say('أول دخول: اكتب كلمة المرور مرة ثانية للتأكيد.'); b.disabled = false; b.textContent = 'دخول'; return; } if (c.value !== $('#pw').value) { say('الكلمتين مو متطابقتين.', true); b.disabled = false; b.textContent = 'دخول'; return; } }
+      let s = null; try { s = localStorage.getItem(LS); } catch { /* */ } tok = ''; if (s) try { tok = KIT.td.decode(await KIT.open(key, KIT.un(s), 'token')); } catch { /* رمز قديم */ } await enter();
+    } catch (x) { say(x && x.name === 'OperationError' ? 'كلمة المرور غير صحيحة.' : 'ما قدرت أفتح اللوحة. تأكد من النت.', true); }
     b.disabled = false; b.textContent = 'دخول';
   };
   $('#tf').onsubmit = async e => { e.preventDefault(); tok = $('#tv').value.trim(); try { await head(); } catch (x) { tok = ''; return say(why(x), true); } try { localStorage.setItem(LS, KIT.b64(await KIT.seal(key, KIT.te.encode(tok), 'token'))); } catch { /* نكمل بدون حفظ */ } $('#tv').value = ''; enter(); };
